@@ -3,7 +3,9 @@
 package config_test
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"net"
 	"path/filepath"
 	"strings"
@@ -117,8 +119,21 @@ func TestLoadExampleTemplate(t *testing.T) {
 
 func TestLoadMissingFile(t *testing.T) {
 	var s config.Base
-	if err := config.Load(filepath.Join("testdata", "does-not-exist.toml"), &s); err == nil {
-		t.Fatal("無いファイルを読めてしまった")
+	path := filepath.Join("testdata", "does-not-exist.toml")
+	err := config.Load(path, &s)
+	if !errors.Is(err, fs.ErrNotExist) {
+		t.Fatalf("ファイルが無いと判別できない: %v", err)
+	}
+	if strings.Count(err.Error(), path) != 1 {
+		t.Fatalf("パスは 1 回だけ表示する: %v", err)
+	}
+}
+
+func TestDecodeEmptyWithEmbeddedBasePointer(t *testing.T) {
+	var s struct{ *config.Base }
+	err := config.Decode(strings.NewReader(""), &s)
+	if err == nil || err.Error() != "config: listen is empty" {
+		t.Fatalf("共通項目が無いときのエラー: %v", err)
 	}
 }
 

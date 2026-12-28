@@ -49,6 +49,15 @@ func request(auth, remoteAddr string) *http.Request {
 	return r
 }
 
+func TestBearerKeyRejectsWhitespaceOnly(t *testing.T) {
+	for i, auth := range []string{"Bearer ", "Bearer  ", "Bearer \t"} {
+		key, ok := gate.BearerKey(request(auth, "192.0.2.1"))
+		if ok || key != "" {
+			t.Errorf("ケース %d: 空白だけなら空文字と false を返すはず", i)
+		}
+	}
+}
+
 func TestAuthorizeAccepts(t *testing.T) {
 	apps := load(t)
 

@@ -137,7 +137,7 @@ type Validator interface {
 func Load(path string, settings Settings) error {
 	f, err := os.Open(path)
 	if err != nil {
-		return fmt.Errorf("config: open %s: %w", path, err)
+		return fmt.Errorf("config: %w", err)
 	}
 	defer func() { _ = f.Close() }()
 	if err := Decode(f, settings); err != nil {
@@ -176,7 +176,8 @@ func Decode(r io.Reader, settings Settings) error {
 }
 
 func (b *Base) validate() error {
-	if strings.TrimSpace(b.Listen) == "" {
+	// *Base を埋め込んだ場合、共通項目が 1 つも無いと nil のままになる。
+	if b == nil || strings.TrimSpace(b.Listen) == "" {
 		return fmt.Errorf("config: listen is empty")
 	}
 	if len(b.Apps) == 0 {
