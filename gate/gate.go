@@ -51,7 +51,8 @@ func BearerKey(r *http.Request) (string, bool) {
 	if len(h) <= len(BearerPrefix) || !strings.EqualFold(h[:len(BearerPrefix)], BearerPrefix) {
 		return "", false
 	}
-	return strings.TrimSpace(h[len(BearerPrefix):]), true
+	key := strings.TrimSpace(h[len(BearerPrefix):])
+	return key, key != ""
 }
 
 // ClientIP は接続元の IP を返す。読めなければ nil。
